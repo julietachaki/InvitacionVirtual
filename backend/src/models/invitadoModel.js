@@ -147,15 +147,19 @@ export async function confirmar(token, { cantidad_confirmada, restriccion_alimen
   }
 }
 
-/** KPIs del panel: totales calculados. */
+/**
+ * KPIs del panel: totales calculados.
+ * - total: personas según el cupo de todas las invitaciones (SUM(cupo_maximo)).
+ * - enviados: cantidad de invitaciones enviadas (filas).
+ * - confirmados: personas confirmadas (SUM(cantidad_confirmada)).
+ */
 export async function getTotales() {
   const { rows } = await query(`
     SELECT
-      COUNT(*)::int                                          AS total,
+      COALESCE(SUM(cupo_maximo), 0)::int                     AS total,
       COUNT(*) FILTER (WHERE invitacion_enviada)::int        AS enviados,
-      COUNT(*) FILTER (WHERE estado_confirmacion = 'confirmado')::int AS confirmados,
       COALESCE(SUM(cantidad_confirmada) FILTER (WHERE estado_confirmacion = 'confirmado'), 0)::int
-                                                             AS lugares_confirmados
+                                                             AS confirmados
     FROM invitados
   `);
   return rows[0];

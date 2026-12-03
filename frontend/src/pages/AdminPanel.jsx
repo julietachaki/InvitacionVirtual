@@ -167,7 +167,7 @@ export default function AdminPanel() {
               <div className="grid gap-4 sm:grid-cols-3">
                 <KpiCard
                   icono="👥"
-                  etiqueta="Total invitados"
+                  etiqueta="Total invitados (personas)"
                   valor={data.totales.total}
                 />
                 <KpiCard
@@ -177,7 +177,7 @@ export default function AdminPanel() {
                 />
                 <KpiCard
                   icono="✅"
-                  etiqueta="Confirmados"
+                  etiqueta="Confirmados (personas)"
                   valor={data.totales.confirmados}
                 />
               </div>
