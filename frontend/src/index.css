@@ -1,0 +1,212 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  @apply bg-crema text-tinta font-sans antialiased;
+}
+
+@layer components {
+  .btn-primario {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-rosa-600 px-6 py-3 text-sm font-medium text-white transition hover:bg-rosa-800 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-secundario {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-rosa-400 px-5 py-2 text-sm font-medium text-rosa-600 transition hover:bg-rosa-100 disabled:opacity-50;
+  }
+  .btn-dorado {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-dorado-500 px-5 py-2 text-sm font-medium text-dorado-600 transition hover:bg-dorado-500/10 disabled:opacity-50;
+  }
+  .input-base {
+    @apply w-full rounded-lg border border-rosa-200 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-tinta/40 focus:border-rosa-600 focus:ring-2 focus:ring-rosa-600/20;
+  }
+  .card {
+    @apply rounded-2xl border border-rosa-200 bg-white p-5 shadow-sm;
+  }
+  .titulo-seccion {
+    @apply font-display text-3xl font-semibold text-rosa-800;
+  }
+}
+
+/* ============================================================
+   Fondos por scroll (sensación de infinito) — solo /i/:token
+   ============================================================ */
+.fondo-capa {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  /* Fundido entre fases: la marmolada nunca salta */
+  transition: opacity 1.2s ease;
+}
+
+/* Imágenes inyectadas desde JSX vía variables CSS (Vite las hashea) */
+.fondo-capa--inicio {
+  background-image: var(--img-inicio);
+  background-color: #ffffff;
+}
+.fondo-capa--medio {
+  background-image: var(--img-medio);
+}
+.fondo-capa--final {
+  background-image: var(--img-final);
+}
+
+/* Móvil: las imágenes apaisadas (fondo1) no deben escalar por altura
+   (las flores quedan gigantes). Se ajustan al ancho y se anclan según
+   la fase, sin dejar huecos en blanco. */
+@media (max-width: 640px) {
+  .fondo-capa {
+    background-size: 100% auto;
+  }
+  .fondo-capa--inicio {
+    background-position: center top;
+  }
+  .fondo-capa--medio {
+    background-position: center bottom;
+    /* Se repite hacia arriba: el marmolado de fondo1 llena toda la
+       pantalla en vez de dejar la parte superior en blanco. */
+    background-repeat: repeat;
+  }
+  .fondo-capa--final {
+    /* fondoFinal pegado abajo + fondo1 rellenando hacia arriba */
+    background-image: var(--img-final), var(--img-medio);
+    background-size: 100% auto, 100% auto;
+    background-position: center bottom, center top;
+    background-repeat: no-repeat, repeat;
+  }
+}
+
+/* La capa base (fondoInicio) siempre cubre toda la pantalla, en cualquier
+   tamaño: es marmolado puro así que el recorte por los costados no se nota.
+   Detrás de fondo1/fondoFinal evita que se vean huecos en blanco. */
+.fondo-capa--inicio {
+  background-size: cover;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fondo-capa {
+    transition: none;
+  }
+}
+
+/* ============================================================
+   Glitter dorado de fondo (solo /i/:token)
+   ============================================================ */
+.glitter-capa {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  /* Aísla el repintado de la capa del resto de la página */
+  contain: layout paint;
+}
+
+/* Variante absoluta para la portada (queda dentro del header) */
+.glitter-capa--hero {
+  position: absolute;
+  inset: 0;
+}
+
+.glitter-particula {
+  position: absolute;
+  top: -10px;
+  pointer-events: none;
+  user-select: none;
+  /* Sin filter ni will-change permanentes: la fluidez depende solo de
+     transform/opacity (composición de GPU). El halo está en .glitter-halo. */
+}
+
+.glitter-particula img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Halo celeste sutil detrás de la estrella: gradiente estático dentro del
+   envoltorio — no se recalcula por frame, solo se compone. */
+.glitter-halo {
+  position: absolute;
+  inset: -15%;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    rgba(137, 207, 240, 0.14) 0%,
+    rgba(181, 226, 248, 0.05) 48%,
+    rgba(137, 207, 240, 0) 72%
+  );
+}
+
+/* Capa 1: caída suave hasta el fondo de la página */
+.glitter-caer {
+  animation-name: glitter-caer;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes glitter-caer {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(var(--rot, 0deg));
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate3d(var(--drift, 30px), 55vh, 0) rotate(var(--rot, 0deg));
+  }
+  92% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate3d(0, 110vh, 0) rotate(var(--rot, 0deg));
+    opacity: 0;
+  }
+}
+
+/* Capa 2: destellos que flotan y parpadean */
+.glitter-flotar {
+  animation-name: glitter-flotar, glitter-twinkle;
+  animation-timing-function: ease-in-out, ease-in-out;
+  animation-iteration-count: infinite, infinite;
+}
+
+@keyframes glitter-flotar {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(var(--rot, 0deg));
+  }
+  50% {
+    transform: translate3d(var(--drift, 20px), -30px, 0) rotate(var(--rot, 0deg));
+  }
+}
+
+@keyframes glitter-twinkle {
+  0%,
+  100% {
+    opacity: 0.1;
+    scale: 0.6;
+  }
+  50% {
+    opacity: 0.7;
+    scale: 1.15;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glitter-particula {
+    animation: none !important;
+    opacity: 0.35;
+  }
+}
+
+/* Tarjeta translúcida para la invitación: el brillo se ve pasar por detrás
+   pero el texto queda 100% legible (blur + fondo con opacidad). */
+.card-suave {
+  @apply bg-white/75 backdrop-blur-md;
+}
