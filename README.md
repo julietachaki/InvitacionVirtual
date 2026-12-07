@@ -1,6 +1,8 @@
 # InvitacionVirtual
 
 Aplicación de invitaciones digitales con confirmación de asistencia, más un módulo de brindis con auto-registro público. Incluye un panel administrativo protegido para gestionar invitados, el evento y exportar datos.
+<img width="1340" height="607" alt="image" src="https://github.com/user-attachments/assets/03e0a4e2-a548-4149-9ed0-92e6169f8080" />
+
 
 ## Características
 
